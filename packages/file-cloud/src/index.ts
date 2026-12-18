@@ -14,19 +14,25 @@ export type {
   ConflictStrategy,
   SaveOptions,
   SaveAPI,
-} from './fileCloud';
-export type { FileAccess, FileAdapter, FileTransport } from './fileAccess';
-export { sha256Hex, createFileAccess } from './fileAccess';
+} from "./fileCloud";
+export type { FileAccess, FileAdapter, FileTransport } from "./fileAccess";
+export { sha256Hex, createFileAccess } from "./fileAccess";
 
 /** Чистые React-компоненты поверх StorageAdapter (нужен peerDependency react/react-dom). */
-export { FilePreviewPure } from './components/FilePreviewPure';
-export type { FilePreviewPureProps } from './components/FilePreviewPure';
-export { GalleryPure } from './components/GalleryPure';
-export type { GalleryPureProps } from './components/GalleryPure';
-export { AttachmentsPure } from './components/AttachmentsPure';
-export type { AttachmentsPureProps } from './components/AttachmentsPure';
-export { TaskFilesPure } from './components/TaskFilesPure';
-export type { TaskFilesPureProps } from './components/TaskFilesPure';
+export { FilePreviewPure } from "./components/FilePreviewPure";
+export type {
+  FilePreviewPureProps,
+  PreviewRenderer,
+  PreviewResolution,
+  PreviewAccess,
+  PreviewFile,
+} from "./components/FilePreviewPure";
+export { GalleryPure } from "./components/GalleryPure";
+export type { GalleryPureProps } from "./components/GalleryPure";
+export { AttachmentsPure } from "./components/AttachmentsPure";
+export type { AttachmentsPureProps } from "./components/AttachmentsPure";
+export { TaskFilesPure } from "./components/TaskFilesPure";
+export type { TaskFilesPureProps } from "./components/TaskFilesPure";
 
 /** Утилиты. */
-export { formatSize } from './lib/formatSize';
+export { formatSize } from "./lib/formatSize";

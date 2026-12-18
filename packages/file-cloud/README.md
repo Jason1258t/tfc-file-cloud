@@ -40,9 +40,9 @@ const adapter: StorageAdapter = ...;
 Контракт без React (Node/скрипты):
 
 ```ts
-import { StorageAdapter, SaveAPI } from 'tfc-file-cloud/fileCloud';
+import { StorageAdapter, SaveAPI } from "tfc-file-cloud/fileCloud";
 // или
-import { sha256Hex, createFileAccess } from 'tfc-file-cloud/fileAccess';
+import { sha256Hex, createFileAccess } from "tfc-file-cloud/fileAccess";
 ```
 
 ## Структура опубликованного пакета
@@ -92,3 +92,29 @@ npm run format    # prettier --write
 ### Local release candidate
 
 Source distribution for TS/React bundlers (CSS Modules and TSX). Node alone does not load the React entry. `tfc-file-cloud/fileCloud` is a types-only contract, not a runtime export; use `tfc-file-cloud/fileAccess` for hashing and adapter helpers. The packaged preview is Markdown only; its separate gallery handles images, not parity with the TFC app's document editor or report ZIP. The demo is separate and uses only synthetic in-memory data. The standalone source is MIT licensed; see LICENSE and THIRD_PARTY_NOTICES.md.
+
+### Рендерер хоста (необязательно)
+
+`FilePreviewPure` без пропа `renderer` оставляет прежний просмотр Markdown и
+fallback для остальных форматов. Хост с существующими PDF/DOCX/TXT/ZIP-вьюерами
+может передать `renderer: PreviewRenderer<HostFile>`:
+
+- `access.isCurrent(record)` подтверждает текущую авторизованную **исходную
+  запись**, включая владельца и ревизию, а не только ID. Серверные ACL по-прежнему
+  обязательны.
+- `access.read(record, signal)` и `access.download(record, signal)` делегируют
+  действующему транспорту. Обработчик скачивания проверяет сигнал и права ещё
+  раз **до** начала скачивания.
+- Чистая функция `render({ record, file, close })` возвращает
+  `{ handled: true, node }` для собственного UI или `{ handled: false }` для
+  штатного UI. Даже `{ handled: true, node: null }` не включает второй
+  просмотрщик. Узел хоста владеет своим диалогом; вложенный диалог пакет не
+  добавляет.
+- Компонент хоста использует привязанные `file.read(signal?)` и
+  `file.download(signal?)` из эффектов и событий, а не из фазы рендера.
+  Вызовы не принимают другой ID, не получают адаптер и отменяются при уходе из
+  просмотра, смене исходной записи или закрытии. После чтения проверяется,
+  что запись ещё доступна; запоздалый результат не возвращается.
+- При `handled: false` scoped Markdown получает байты через тот же
+  `access.read`. Размер и прежний fallback сохранены. Старые потребители
+  `StorageAdapter` продолжают работать без изменений.
