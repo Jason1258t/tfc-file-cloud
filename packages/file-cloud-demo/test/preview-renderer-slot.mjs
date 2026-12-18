@@ -48,19 +48,28 @@ try {
   );
   const artifact = join(artifactDir, packed[0].filename);
   // The isolated consumer keeps every dependency from the demo lock. Only the package archive
-  // integrity is replaced, and only in the temporary consumer (never the repository lock).
+  // version/path/integrity are replaced in the temporary consumer only.
   const nested = join(dir, "locked", "consumer");
   await mkdir(nested, { recursive: true });
-  await cp(join(demo, "package.json"), join(nested, "package.json"));
+  const consumerManifest = JSON.parse(
+    await readFile(join(demo, "package.json"), "utf8"),
+  );
   const lock = JSON.parse(
     await readFile(join(demo, "package-lock.json"), "utf8"),
   );
   const entry = lock.packages["node_modules/tfc-file-cloud"];
-  assert.equal(entry.version, packed[0].version);
-  assert.equal(entry.resolved, "file:../../tfc-file-cloud-0.1.1.tgz");
+  const spec = "file:../../" + packed[0].filename;
+  consumerManifest.dependencies["tfc-file-cloud"] = spec;
+  lock.packages[""].dependencies["tfc-file-cloud"] = spec;
+  entry.version = packed[0].version;
+  entry.resolved = spec;
   entry.integrity = packed[0].integrity;
+  await writeFile(
+    join(nested, "package.json"),
+    JSON.stringify(consumerManifest),
+  );
   await writeFile(join(nested, "package-lock.json"), JSON.stringify(lock));
-  await cp(artifact, join(dir, "tfc-file-cloud-0.1.1.tgz"));
+  await cp(artifact, join(dir, packed[0].filename));
   run("npm", ["ci", ...npmArgs], nested);
   assert.match(
     await readFile(

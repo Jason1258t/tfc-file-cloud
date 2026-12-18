@@ -26,5 +26,5 @@ jobs:
           npm install --prefix "$RUNNER_TEMP/preview-browser" --ignore-scripts --no-audit --no-fund playwright-core@1.66.0
           "$RUNNER_TEMP/preview-browser/node_modules/.bin/playwright-core" install --with-deps chromium
           PLAYWRIGHT_MODULE="$RUNNER_TEMP/preview-browser/node_modules/playwright-core/index.mjs" node test/markdown-preview.mjs
-          ln -s ../file-cloud-demo/node_modules ../file-cloud/node_modules
+          npm --prefix ../file-cloud ci --ignore-scripts --no-audit --no-fund
           PLAYWRIGHT_MODULE="$RUNNER_TEMP/preview-browser/node_modules/playwright-core/index.mjs" node test/preview-renderer-slot.mjs
