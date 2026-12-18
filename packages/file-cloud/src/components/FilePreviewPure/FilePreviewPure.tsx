@@ -2,7 +2,7 @@ import type { FileRecord, StorageAdapter } from '../../fileCloud';
 import ReactMarkdown from 'react-markdown';
 import remarkGfm from 'remark-gfm';
 import { Copy, Download } from 'lucide-react';
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useEffect, useState } from 'react';
 import { formatSize } from '../../lib/formatSize';
 import styles from './FilePreviewPure.module.css';
 
@@ -24,73 +24,37 @@ export interface Props {
 }
 
 /** Превью файла поверх StorageAdapter: Markdown/текст/изображение, без Firebase и типов задач. */
-export function FilePreviewPure({ adapter, record: initialRecord, onClose }: Props) {
-  const [currentFile, setCurrentFile] = useState<FileRecord>(initialRecord);
+export function FilePreviewPure({ adapter, record: currentFile, onClose }: Props) {
   const [text, setText] = useState<string | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
-  const [objectUrl, setObjectUrl] = useState<string | null>(null);
   const [copied, setCopied] = useState(false);
-  const abortRef = useRef<AbortController | null>(null);
-  const prevUrlRef = useRef<string | null>(null);
-
-  const releaseUrl = useCallback(() => {
-    if (prevUrlRef.current) {
-      URL.revokeObjectURL(prevUrlRef.current);
-      prevUrlRef.current = null;
-    }
-  }, []);
-
+  const { id, name, size } = currentFile;
   useEffect(() => {
-    releaseUrl();
-    return () => {
-      releaseUrl();
-      if (objectUrl) URL.revokeObjectURL(objectUrl);
-      if (abortRef.current) abortRef.current.abort();
-    };
-  }, [releaseUrl, objectUrl]);
-
-  const load = useCallback(
-    async (f: FileRecord) => {
-      if (abortRef.current) abortRef.current.abort();
-      const ctrl = new AbortController();
-      abortRef.current = ctrl;
-      setCurrentFile(f);
-      setText(null);
-      setError(null);
-      setLoading(true);
-      let url: string | null = null;
+    const ctrl = new AbortController();
+    setText(null);
+    setError(null);
+    setLoading(true);
+    setCopied(false);
+    async function load() {
       try {
-        url = await adapter.url(f.id);
+        if (!MD_EXT.test(name) || size > PREVIEW_TEXT_LIMIT) return;
+        // URL принадлежит адаптеру; его могут одновременно использовать другие просмотры.
+        const url = await adapter.url(id);
         if (ctrl.signal.aborted) return;
-        prevUrlRef.current = url;
-        setObjectUrl(url);
-        if (!MD_EXT.test(f.name)) {
-          return;
-        }
-        if (f.size > PREVIEW_TEXT_LIMIT) {
-          return;
-        }
         const resp = await fetch(url, { signal: ctrl.signal });
-        if (ctrl.signal.aborted) return;
         if (!resp.ok) throw new Error(`Статус ${resp.status}`);
-        const t = await resp.text();
-        if (ctrl.signal.aborted) return;
-        setText(t);
+        const contents = await resp.text();
+        if (!ctrl.signal.aborted) setText(contents);
       } catch (e) {
-        if (ctrl.signal.aborted) return;
-        setError(e instanceof Error ? e.message : 'Не удалось прочитать файл.');
+        if (!ctrl.signal.aborted) setError(e instanceof Error ? e.message : 'Не удалось прочитать файл.');
       } finally {
         if (!ctrl.signal.aborted) setLoading(false);
       }
-    },
-    [adapter],
-  );
-
-  useEffect(() => {
-    // eslint-disable-next-line react/set-state-in-effect
-    void load(currentFile);
-  }, [currentFile, load]);
+    }
+    void load();
+    return () => ctrl.abort();
+  }, [adapter, id, name, size]);
 
   const download = async () => {
     try {

@@ -1,0 +1,24 @@
+name: Package and synthetic demo
+on:
+  pull_request:
+  push:
+    branches: [main]
+permissions:
+  contents: read
+jobs:
+  checks:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: packages/file-cloud-demo
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '26.0.0'
+      - run: npm ci --ignore-scripts --no-audit --no-fund
+      - run: npm run build && npm run lint
+      - run: |
+          npm install --prefix "$RUNNER_TEMP/preview-browser" --ignore-scripts --no-audit --no-fund playwright-core@1.66.0
+          "$RUNNER_TEMP/preview-browser/node_modules/.bin/playwright-core" install --with-deps chromium
+          PLAYWRIGHT_MODULE="$RUNNER_TEMP/preview-browser/node_modules/playwright-core/index.mjs" node test/markdown-preview.mjs
