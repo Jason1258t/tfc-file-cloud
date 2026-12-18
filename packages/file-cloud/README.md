@@ -91,4 +91,4 @@ npm run format    # prettier --write
 
 ### Local release candidate
 
-Source distribution for TS/React bundlers (CSS Modules and TSX). Node alone does not load the React entry. `tfc-file-cloud/fileCloud` is a types-only contract, not a runtime export; use `tfc-file-cloud/fileAccess` for hashing and adapter helpers. The packaged preview is Markdown only; its separate gallery handles images, not parity with the TFC app's document editor or report ZIP. The demo is separate and uses only synthetic in-memory data. This candidate is intentionally private until release identity, licensing and scope have been approved.
+Source distribution for TS/React bundlers (CSS Modules and TSX). Node alone does not load the React entry. `tfc-file-cloud/fileCloud` is a types-only contract, not a runtime export; use `tfc-file-cloud/fileAccess` for hashing and adapter helpers. The packaged preview is Markdown only; its separate gallery handles images, not parity with the TFC app's document editor or report ZIP. The demo is separate and uses only synthetic in-memory data. The standalone source is MIT licensed; see LICENSE and THIRD_PARTY_NOTICES.md.

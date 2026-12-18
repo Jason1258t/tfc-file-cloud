@@ -1,6 +1,5 @@
 {
   "name": "tfc-file-cloud",
-  "private": true,
   "version": "0.1.0",
   "type": "module",
   "description": "Файловое облако: контракт StorageAdapter, превью и чистые React-компоненты без Firebase, типов задач и Firestore.",
@@ -48,5 +47,11 @@
     "oxlint": "^1.81.0",
     "prettier": "^3.9.9",
     "typescript": "~6.0.2"
-  }
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Jason1258t/tfc-file-cloud.git",
+    "directory": "packages/file-cloud"
+  },
+  "homepage": "https://jason1258t.github.io/tfc-file-cloud/"
 }
