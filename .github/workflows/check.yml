@@ -16,8 +16,12 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '26.0.0'
-      - run: npm ci --ignore-scripts --no-audit --no-fund
-      - run: npm run build && npm run lint
+      - name: Verify the private npm-library profile
+        working-directory: .
+        run: |
+          npm ci --ignore-scripts --no-audit --no-fund
+          npm run check
+          npm pack --dry-run --ignore-scripts
       - run: |
           npm install --prefix "$RUNNER_TEMP/preview-browser" --ignore-scripts --no-audit --no-fund playwright-core@1.66.0
           "$RUNNER_TEMP/preview-browser/node_modules/.bin/playwright-core" install --with-deps chromium
