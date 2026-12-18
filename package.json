@@ -1,0 +1,1 @@
+{"name":"tfc-file-cloud-workspace","private":true,"version":"0.0.0","files":["README.md","LICENSE"],"scripts":{"check":"npm --prefix packages/file-cloud-demo ci --ignore-scripts --no-audit --no-fund && npm --prefix packages/file-cloud-demo run build && npm --prefix packages/file-cloud-demo run lint && (cd packages/file-cloud && npm pack --dry-run --ignore-scripts)"}}
